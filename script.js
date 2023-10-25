@@ -21,26 +21,46 @@ function getConditionText(code) {
 }
 
 async function getWeather(city) {
-  const geoUrl = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(city) + "&count=1";
-  const geoRes = await fetch(geoUrl);
-  const geoData = await geoRes.json();
+  errorMsg.classList.add("hidden");
+  weatherInfo.classList.add("hidden");
 
-  const place = geoData.results[0];
-  const lat = place.latitude;
-  const lon = place.longitude;
+  try {
+    const geoUrl = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(city) + "&count=1";
+    const geoRes = await fetch(geoUrl);
+    if (!geoRes.ok) {
+      throw new Error("Could not fetch location");
+    }
+    const geoData = await geoRes.json();
 
-  const weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code";
-  const weatherRes = await fetch(weatherUrl);
-  const weatherData = await weatherRes.json();
+    if (!geoData.results || geoData.results.length === 0) {
+      errorMsg.innerText = "City not found. Try another name.";
+      errorMsg.classList.remove("hidden");
+      return;
+    }
 
-  const current = weatherData.current;
-  cityNameEl.innerText = place.name + ", " + (place.country || "");
-  tempEl.innerText = Math.round(current.temperature_2m) + " °C";
-  conditionEl.innerText = "Condition: " + getConditionText(current.weather_code);
-  humidityEl.innerText = "Humidity: " + current.relative_humidity_2m + "%";
-  windEl.innerText = "Wind: " + current.wind_speed_10m + " km/h";
+    const place = geoData.results[0];
+    const lat = place.latitude;
+    const lon = place.longitude;
 
-  weatherInfo.classList.remove("hidden");
+    const weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code";
+    const weatherRes = await fetch(weatherUrl);
+    if (!weatherRes.ok) {
+      throw new Error("Could not fetch weather");
+    }
+    const weatherData = await weatherRes.json();
+
+    const current = weatherData.current;
+    cityNameEl.innerText = place.name + (place.country ? ", " + place.country : "");
+    tempEl.innerText = Math.round(current.temperature_2m) + " °C";
+    conditionEl.innerText = "Condition: " + getConditionText(current.weather_code);
+    humidityEl.innerText = "Humidity: " + current.relative_humidity_2m + "%";
+    windEl.innerText = "Wind: " + current.wind_speed_10m + " km/h";
+
+    weatherInfo.classList.remove("hidden");
+  } catch (err) {
+    errorMsg.innerText = "Something went wrong. Please try again.";
+    errorMsg.classList.remove("hidden");
+  }
 }
 
 searchBtn.addEventListener("click", function () {
