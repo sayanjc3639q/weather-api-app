@@ -9,6 +9,17 @@ const conditionEl = document.getElementById("condition");
 const humidityEl = document.getElementById("humidity");
 const windEl = document.getElementById("wind");
 
+function getConditionText(code) {
+  if (code === 0) return "Clear sky";
+  if (code === 1 || code === 2 || code === 3) return "Partly cloudy";
+  if (code === 45 || code === 48) return "Foggy";
+  if (code >= 51 && code <= 67) return "Rain / Drizzle";
+  if (code >= 71 && code <= 77) return "Snow";
+  if (code >= 80 && code <= 82) return "Rain showers";
+  if (code >= 95) return "Thunderstorm";
+  return "Cloudy";
+}
+
 async function getWeather(city) {
   const geoUrl = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(city) + "&count=1";
   const geoRes = await fetch(geoUrl);
@@ -25,6 +36,7 @@ async function getWeather(city) {
   const current = weatherData.current;
   cityNameEl.innerText = place.name + ", " + (place.country || "");
   tempEl.innerText = Math.round(current.temperature_2m) + " °C";
+  conditionEl.innerText = "Condition: " + getConditionText(current.weather_code);
   humidityEl.innerText = "Humidity: " + current.relative_humidity_2m + "%";
   windEl.innerText = "Wind: " + current.wind_speed_10m + " km/h";
 
