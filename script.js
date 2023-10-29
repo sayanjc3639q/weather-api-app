@@ -63,9 +63,21 @@ async function getWeather(city) {
   }
 }
 
-searchBtn.addEventListener("click", function () {
+function handleSearch() {
   const city = cityInput.value.trim();
-  if (city !== "") {
-    getWeather(city);
+  if (city === "") {
+    errorMsg.innerText = "Please enter a city name.";
+    errorMsg.classList.remove("hidden");
+    weatherInfo.classList.add("hidden");
+    return;
+  }
+  getWeather(city);
+}
+
+searchBtn.addEventListener("click", handleSearch);
+
+cityInput.addEventListener("keydown", function (e) {
+  if (e.key === "Enter") {
+    handleSearch();
   }
 });
