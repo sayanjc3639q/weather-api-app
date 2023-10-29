@@ -23,6 +23,8 @@ function getConditionText(code) {
 async function getWeather(city) {
   errorMsg.classList.add("hidden");
   weatherInfo.classList.add("hidden");
+  searchBtn.disabled = true;
+  searchBtn.innerText = "Loading...";
 
   try {
     const geoUrl = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(city) + "&count=1";
@@ -60,6 +62,9 @@ async function getWeather(city) {
   } catch (err) {
     errorMsg.innerText = "Something went wrong. Please try again.";
     errorMsg.classList.remove("hidden");
+  } finally {
+    searchBtn.disabled = false;
+    searchBtn.innerText = "Search";
   }
 }
 
